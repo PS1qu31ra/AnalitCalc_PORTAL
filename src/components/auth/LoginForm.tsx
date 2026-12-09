@@ -39,6 +39,7 @@ export default function LoginForm() {
   const t = dictionary.login;
   const navigate = useNavigate();
   const [carregando, setCarregando] = useState(false);
+  const [recuperandoSenha, setRecuperandoSenha] = useState(false);
 
 
   const [
@@ -92,6 +93,38 @@ export default function LoginForm() {
     return novosErros;
   }
 
+
+  async function recuperarSenha() {
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    if (!emailValido) {
+      setErros({ email: t.invalidEmail });
+      setMensagem("");
+      return;
+    }
+    if (!authClient) {
+      setMensagem(dictionary.common.login === "Entrar"
+        ? "Configure o Firebase para recuperar sua senha."
+        : "Configure Firebase to reset your password.");
+      return;
+    }
+    setRecuperandoSenha(true);
+    setMensagem("");
+    try {
+      const { error } = await authClient.resetPassword(email);
+      // Mensagem neutra evita revelar se o endereço possui uma conta.
+      if (error) {
+        setMensagem(dictionary.common.login === "Entrar"
+          ? "Se houver uma conta associada a esse e-mail, você receberá as instruções de recuperação. Confira também o spam."
+          : "If an account is associated with this email, you will receive reset instructions. Please also check your spam folder.");
+      } else {
+        setMensagem(dictionary.common.login === "Entrar"
+          ? "Se houver uma conta associada a esse e-mail, você receberá as instruções de recuperação. Confira também o spam."
+          : "If an account is associated with this email, you will receive reset instructions. Please also check your spam folder.");
+      }
+    } finally {
+      setRecuperandoSenha(false);
+    }
+  }
 
   async function entrar(
     event:
@@ -339,10 +372,13 @@ export default function LoginForm() {
                   <button
                     type="button"
                     className={styles.forgotButton}
-                    disabled
-                    title="Recuperação de senha será configurada no Firebase Authentication"
+                    disabled={recuperandoSenha}
+                    onClick={recuperarSenha}
+                    title={dictionary.common.login === "Entrar" ? "Enviar instruções de recuperação" : "Send password reset instructions"}
                   >
-                    {t.forgot}
+                    {recuperandoSenha
+                      ? (dictionary.common.login === "Entrar" ? "Enviando..." : "Sending...")
+                      : t.forgot}
                   </button>
                 </div>
 

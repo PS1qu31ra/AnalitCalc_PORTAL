@@ -3,6 +3,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  sendPasswordResetEmail,
   updateProfile,
   type Auth,
 } from "firebase/auth";
@@ -99,6 +100,15 @@ function createAuthClient(auth: Auth) {
           };
         }
       },
+    },
+
+    resetPassword: async (email: string) => {
+      try {
+        await sendPasswordResetEmail(auth, email.trim());
+        return { error: null as AuthError | null };
+      } catch (error) {
+        return { error: errorOf(error) };
+      }
     },
 
     getSession: async () => {
