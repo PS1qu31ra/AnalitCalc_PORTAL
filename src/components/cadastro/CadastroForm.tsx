@@ -8,7 +8,6 @@ import {
 
 import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
 import { authClient } from "@/lib/auth/client";
 import { guardarPerfilPendente, concluirPerfilPendente } from "@/lib/cadastro/pending";
 
@@ -78,7 +77,6 @@ export default function CadastroForm() {
   } = useLanguage();
 
   const t = dictionary.signup;
-  const navigate = useNavigate();
   const [enviando, setEnviando] = useState(false);
   const [erroServidor, setErroServidor] = useState("");
   const [precisaConfirmar, setPrecisaConfirmar] = useState(false);
@@ -287,12 +285,17 @@ export default function CadastroForm() {
       if (possuiSessao) {
         try {
           await concluirPerfilPendente(dados.email);
-          navigate("/painel", { replace: true });
+          await authClient.signOut();
+          setPrecisaConfirmar(true);
+          setConcluido(true);
           return;
         } catch {
+          try { await authClient.signOut(); } catch { /* sessão será encerrada no próximo acesso */ }
+          setPrecisaConfirmar(true);
+          setConcluido(true);
           setErroServidor(language === "pt-BR"
-            ? "Conta criada no Firebase, mas o perfil ainda nao foi salvo. Confira as regras do Firestore e entre novamente para concluir."
-            : "Account created in Firebase, but the profile was not saved. Check Firestore rules and sign in again.");
+            ? "Conta criada e e-mail de confirmação enviado. O perfil será concluído após a confirmação e o próximo acesso."
+            : "Account created and verification email sent. Your profile will be completed after verification and your next sign-in.");
           return;
         }
       }
@@ -349,8 +352,8 @@ export default function CadastroForm() {
           <p>
             {precisaConfirmar
               ? (language === "pt-BR"
-                  ? "Conta criada. Entre no AnalitCalc para concluir seu perfil, se necessário."
-                  : "Account created. Sign in to complete your profile if needed.")
+                  ? "Enviamos um link de confirmação para seu e-mail. Abra a mensagem e confirme seu endereço antes de entrar no AnalitCalc. Se não encontrar, verifique o spam; tentar entrar novamente também solicitará um novo envio."
+                  : "We sent a verification link to your email. Open the message and verify your address before signing in to AnalitCalc. Check spam if needed; trying to sign in again will also request a new email.")
               : t.readyDescription}
           </p>
 

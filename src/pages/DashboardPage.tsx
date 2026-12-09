@@ -25,10 +25,18 @@ export default function DashboardPage() {
       setStatus("ready");
       return;
     }
+    // Captura instâncias já validadas fora do callback para preservar o narrowing do TypeScript.
+    const auth = firebaseAuth;
     const db = firebaseDb;
-    const unsubscribe = onAuthStateChanged(firebaseAuth, async (current) => {
+    const unsubscribe = onAuthStateChanged(auth, async (current) => {
       if (!alive) return;
       if (!current) { setStatus("signedOut"); setUser(null); return; }
+      if (!current.emailVerified) {
+        const { signOut } = await import("firebase/auth");
+        await signOut(auth);
+        if (alive) { setStatus("signedOut"); setUser(null); }
+        return;
+      }
       setStatus("ready");
       setUser({ id: current.uid, name: current.displayName || "", email: current.email || "" });
       setError("");

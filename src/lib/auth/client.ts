@@ -3,8 +3,8 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  sendPasswordResetEmail,
   updateProfile,
+  sendEmailVerification,
   type Auth,
 } from "firebase/auth";
 
@@ -65,6 +65,13 @@ function createAuthClient(auth: Auth) {
             );
           }
 
+          try {
+            await sendEmailVerification(result.user);
+          } catch (verificationError) {
+            await signOut(auth);
+            throw verificationError;
+          }
+
           return {
             error: null as AuthError | null,
           };
@@ -85,11 +92,25 @@ function createAuthClient(auth: Auth) {
         password: string;
       }) => {
         try {
-          await signInWithEmailAndPassword(
+          const credential = await signInWithEmailAndPassword(
             auth,
             email,
             password
           );
+
+          if (!credential.user.emailVerified) {
+            try {
+              await sendEmailVerification(credential.user);
+            } finally {
+              await signOut(auth);
+            }
+            return {
+              error: {
+                code: "auth/email-not-verified",
+                message: "E-mail ainda não verificado. Um novo link foi enviado.",
+              } as AuthError,
+            };
+          }
 
           return {
             error: null as AuthError | null,
@@ -100,15 +121,6 @@ function createAuthClient(auth: Auth) {
           };
         }
       },
-    },
-
-    resetPassword: async (email: string) => {
-      try {
-        await sendPasswordResetEmail(auth, email.trim());
-        return { error: null as AuthError | null };
-      } catch (error) {
-        return { error: errorOf(error) };
-      }
     },
 
     getSession: async () => {
