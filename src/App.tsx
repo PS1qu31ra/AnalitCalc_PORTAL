@@ -4,12 +4,15 @@ import LoginForm from "./components/auth/LoginForm";
 import CadastroForm from "./components/cadastro/CadastroForm";
 import DashboardPage from "./pages/DashboardPage";
 
+import EmailActionPage from "./pages/EmailActionPage";
+
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePortal />} />
       <Route path="/login" element={<LoginForm />} />
       <Route path="/cadastro" element={<CadastroForm />} />
+      <Route path="/auth/action" element={<EmailActionPage />} />
       <Route path="/painel" element={<DashboardPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

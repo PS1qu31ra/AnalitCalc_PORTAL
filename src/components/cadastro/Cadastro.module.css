@@ -691,3 +691,5 @@
       width: 100%;
     }
   }
+/* Apenas os links das telas de conclusão. */
+.successCard a.primaryButton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

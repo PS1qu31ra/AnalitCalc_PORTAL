@@ -5,6 +5,7 @@ import {
   signOut,
   updateProfile,
   sendEmailVerification,
+  sendPasswordResetEmail,
   type Auth,
 } from "firebase/auth";
 
@@ -36,13 +37,19 @@ function errorOf(error: unknown): AuthError {
 // Recebe uma instância válida do Firebase Authentication.
 // Assim o TypeScript sabe que auth nunca será null aqui.
 function createAuthClient(auth: Auth) {
+  function setEmailLanguage(language: string) {
+    auth.languageCode = language === "pt-BR" ? "pt-BR" : "en";
+  }
+  const actionSettings = () => ({ url: `${window.location.origin}/login` });
   return {
     signUp: {
       email: async ({
         name,
         email,
         password,
+        language = "pt-BR",
       }: {
+        language?: string;
         name: string;
         email: string;
         password: string;
@@ -66,18 +73,19 @@ function createAuthClient(auth: Auth) {
           }
 
           try {
-            await sendEmailVerification(result.user);
+            setEmailLanguage(language);
+            await sendEmailVerification(result.user, actionSettings());
           } catch (verificationError) {
-            await signOut(auth);
-            throw verificationError;
+            console.warn("Verification email failed", verificationError);
+            return { error: null, verificationSent: false };
           }
 
           return {
-            error: null as AuthError | null,
+            error: null as AuthError | null, verificationSent: true,
           };
         } catch (error) {
           return {
-            error: errorOf(error),
+            error: errorOf(error), verificationSent: false,
           };
         }
       },
@@ -99,15 +107,11 @@ function createAuthClient(auth: Auth) {
           );
 
           if (!credential.user.emailVerified) {
-            try {
-              await sendEmailVerification(credential.user);
-            } finally {
-              await signOut(auth);
-            }
+            await signOut(auth);
             return {
               error: {
                 code: "auth/email-not-verified",
-                message: "E-mail ainda não verificado. Um novo link foi enviado.",
+                message: "E-mail ainda não verificado.",
               } as AuthError,
             };
           }
@@ -121,6 +125,29 @@ function createAuthClient(auth: Auth) {
           };
         }
       },
+    },
+
+    resendVerification: async (email: string, password: string, language: string) => {
+      try {
+        const { user } = await signInWithEmailAndPassword(auth, email, password);
+        try {
+          if (!user.emailVerified) {
+            setEmailLanguage(language);
+            await sendEmailVerification(user, actionSettings());
+          }
+        } finally { await signOut(auth); }
+        return { error: null };
+      } catch (error) { return { error: errorOf(error) }; }
+    },
+    resetPassword: async (email: string, language: string) => {
+      try {
+        setEmailLanguage(language);
+        await sendPasswordResetEmail(auth, email, actionSettings());
+        return { error: null };
+      } catch (error) {
+        const e = errorOf(error);
+        return { error: e.code === "auth/user-not-found" ? null : e };
+      }
     },
 
     getSession: async () => {

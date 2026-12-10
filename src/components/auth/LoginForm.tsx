@@ -1,7 +1,7 @@
 
 
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { authClient } from "@/lib/auth/client";
 import { concluirPerfilPendente } from "@/lib/cadastro/pending";
 
@@ -33,18 +33,20 @@ type LoginErros = {
 
 export default function LoginForm() {
   const {
-    dictionary,
+    dictionary, language,
   } = useLanguage();
 
   const t = dictionary.login;
   const navigate = useNavigate();
+  const location = useLocation();
+  const pt = language === "pt-BR";
   const [carregando, setCarregando] = useState(false);
 
 
   const [
     email,
     setEmail,
-  ] = useState("");
+  ] = useState<string>(typeof location.state?.email === "string" ? location.state.email : "");
 
   const [
     password,
@@ -131,8 +133,8 @@ export default function LoginForm() {
       if (error) {
         if (error.code === "auth/email-not-verified") {
           setMensagem(dictionary.common.login === "Entrar"
-            ? "Seu e-mail ainda não foi confirmado. Enviamos um novo link de verificação; confira sua caixa de entrada e o spam."
-            : "Your email is not verified yet. We sent a new verification link; check your inbox and spam folder.");
+            ? "Seu e-mail ainda não foi confirmado. Utilize a opção de reenviar confirmação."
+            : "Your email is not verified yet. Use the resend verification option.");
         } else {
           setMensagem(languageError(error.message, dictionary.common.login === "Entrar"));
         }
@@ -154,6 +156,24 @@ export default function LoginForm() {
     }
   }
 
+
+  async function solicitarEmail(reset: boolean) {
+    if (!authClient || carregando) return;
+    const errors = validar();
+    if (errors.email || (!reset && errors.password)) {
+      setErros(reset ? { email: errors.email } : errors);
+      return;
+    }
+    setErros({}); setCarregando(true); setMensagem("");
+    try {
+      const result = reset
+        ? await authClient.resetPassword(email.trim(), language)
+        : await authClient.resendVerification(email.trim(), password, language);
+      setMensagem(result.error
+        ? (pt ? "Não foi possível enviar. Confira os dados e tente mais tarde." : "Could not send. Check your details and try again later.")
+        : (pt ? "Se a conta precisar desta ação, você receberá um e-mail. Confira também o spam." : "If the account requires this action, you will receive an email. Check spam as well."));
+    } finally { setCarregando(false); }
+  }
 
   return (
     <main className={styles.page}>
@@ -345,8 +365,8 @@ export default function LoginForm() {
                   <button
                     type="button"
                     className={styles.forgotButton}
-                    disabled
-                    title="Recuperação de senha será configurada no Firebase Authentication"
+                    disabled={carregando}
+                    onClick={() => void solicitarEmail(true)}
                   >
                     {t.forgot}
                   </button>
@@ -425,6 +445,9 @@ export default function LoginForm() {
               >
                 {carregando ? (dictionary.common.login === "Entrar" ? "Entrando..." : "Signing in...") : t.enter}
                 <span>→</span>
+              </button>
+              <button type="button" className={styles.forgotButton} disabled={carregando} onClick={() => void solicitarEmail(false)}>
+                {pt ? "Reenviar confirmação de e-mail" : "Resend verification email"}
               </button>
             </form>
 

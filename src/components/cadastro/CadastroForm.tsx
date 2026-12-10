@@ -79,6 +79,7 @@ export default function CadastroForm() {
   const t = dictionary.signup;
   const [enviando, setEnviando] = useState(false);
   const [erroServidor, setErroServidor] = useState("");
+  const [emailEnviado, setEmailEnviado] = useState(false);
   const [precisaConfirmar, setPrecisaConfirmar] = useState(false);
 
 
@@ -257,10 +258,11 @@ export default function CadastroForm() {
         setErroServidor("Configure VITE_FIREBASE_* antes de criar contas.");
         return;
       }
-      const { error } = await authClient.signUp.email({
+      const { error, verificationSent } = await authClient.signUp.email({
         name: dados.fullName.trim(),
         email: dados.email.trim().toLowerCase(),
         password: dados.password,
+        language,
       });
       if (error) {
         const code = error.code || "auth/unknown";
@@ -275,6 +277,7 @@ export default function CadastroForm() {
         return;
       }
 
+      setEmailEnviado(verificationSent);
       guardarPerfilPendente(dados);
       let possuiSessao = false;
       try {
@@ -342,22 +345,21 @@ export default function CadastroForm() {
               styles.eyebrow
             }
           >
-            {t.validated}
+            {language === "pt-BR" ? "CADASTRO REALIZADO" : "ACCOUNT CREATED"}
           </span>
 
           <h1>
-            {t.ready}
+            {language === "pt-BR" ? "Confirme seu e-mail" : "Verify your email"}
           </h1>
 
           <p>
-            {precisaConfirmar
-              ? (language === "pt-BR"
-                  ? "Enviamos um link de confirmação para seu e-mail. Abra a mensagem e confirme seu endereço antes de entrar no AnalitCalc. Se não encontrar, verifique o spam; tentar entrar novamente também solicitará um novo envio."
-                  : "We sent a verification link to your email. Open the message and verify your address before signing in to AnalitCalc. Check spam if needed; trying to sign in again will also request a new email.")
-              : t.readyDescription}
+            {precisaConfirmar && emailEnviado
+              ? (language === "pt-BR" ? "Enviamos um link de confirmação. Confira sua caixa de entrada e o spam antes de entrar." : "We sent a verification link. Check your inbox and spam before signing in.")
+              : (language === "pt-BR" ? "Sua conta foi criada, mas não conseguimos enviar o link. Solicite um novo envio na tela de login." : "Your account was created, but the link could not be sent. Request another link on the sign-in page.")}
+
           </p>
 
-          <Link to="/login" className={styles.primaryButton}>
+          <Link to="/login" className={styles.primaryButton} state={{ email: dados.email.trim() }}>
             {language === "pt-BR" ? "Ir para o login" : "Go to sign in"}
           </Link>
         </section>

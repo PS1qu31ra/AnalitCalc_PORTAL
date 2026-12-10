@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { firebaseAuth, firebaseDb } from "../lib/firebase";
 import type { PlataformaDoUsuario } from "../lib/portal/access";
@@ -32,7 +32,6 @@ export default function DashboardPage() {
       if (!alive) return;
       if (!current) { setStatus("signedOut"); setUser(null); return; }
       if (!current.emailVerified) {
-        const { signOut } = await import("firebase/auth");
         await signOut(auth);
         if (alive) { setStatus("signedOut"); setUser(null); }
         return;
