@@ -1,11 +1,8 @@
-
-
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import { authClient } from "@/lib/auth/client";
-import { temAcesso, urlSegura, type PlataformaDoUsuario } from "@/lib/portal/access";
+import { temAcesso, textoDaFerramenta, urlDaFerramenta, type PlataformaDoUsuario } from "@/lib/portal/access";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import styles from "./PainelUsuario.module.css";
@@ -18,7 +15,6 @@ type Props = {
   plataformas: PlataformaDoUsuario[];
   erroDados?: string;
 };
-
 
 export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataformas, erroDados }: Props) {
   const { language } = useLanguage();
@@ -91,23 +87,29 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
           </div>
 
           <section id="plataformas" className={styles.section}>
-            <div className={styles.sectionHeading}><div><span>{en ? "ANALITCALC" : "ANALITCALC"}</span><h2>{en ? "My tools" : "Minhas ferramentas"}</h2><p>{en ? "Each tool opens in its own environment, according to your permissions." : "Cada ferramenta abre em seu próprio ambiente, conforme suas permissões."}</p></div></div>
+            <div className={styles.sectionHeading}><div><span>ANALITCALC</span><h2>{en ? "My tools" : "Minhas ferramentas"}</h2><p>{en ? "Each tool opens in its own environment, according to your permissions." : "Cada ferramenta abre em seu próprio ambiente, conforme suas permissões."}</p></div></div>
             {!erroDados && autorizadas.length === 0 && (
               <div className={styles.empty}>{en ? "No tool is enabled for your account yet." : "Nenhuma ferramenta está liberada para sua conta. Os acessos são administrados no AnalitCalc."}</div>
             )}
             <div className={styles.cards}>
               {autorizadas.map((app) => {
-                const href = urlSegura(app.url);
+                const href = urlDaFerramenta(app, language);
+                const nomeFerramenta = textoDaFerramenta(app.name, app.nameI18n, language);
+                const descricaoFerramenta = textoDaFerramenta(
+                  app.description ?? (en ? "Independent scientific tool in AnalitCalc." : "Ferramenta científica independente do AnalitCalc."),
+                  app.descriptionI18n,
+                  language,
+                );
                 return (
                   <article key={app.id} className={styles.platformCard}>
-                    <div className={styles.platformTop}><span className={styles.platformIcon}>{app.name.slice(0, 2).toUpperCase()}</span><span className={styles.enabled}>● {en ? "Enabled" : "Liberado"}</span></div>
+                    <div className={styles.platformTop}><span className={styles.platformIcon}>{nomeFerramenta.slice(0, 2).toUpperCase()}</span><span className={styles.enabled}>● {en ? "Enabled" : "Liberado"}</span></div>
                     <span className={styles.category}>{[app.platform, app.category].filter(Boolean).join(" · ")}</span>
-                    <h3>{app.name}</h3>
-                    <p>{app.description ?? (en ? "Independent scientific tool in AnalitCalc." : "Ferramenta científica independente do AnalitCalc.")}</p>
+                    <h3>{nomeFerramenta}</h3>
+                    <p>{descricaoFerramenta}</p>
                     {href ? (
                       <a href={href} target="_blank" rel="noopener noreferrer" className={styles.accessButton}>{en ? "Open tool" : "Abrir ferramenta"} <span>↗</span></a>
                     ) : (
-                      <div className={styles.linkMissing}>{en ? "Access enabled · Link pending" : "Acesso liberado · Link em configuração"}</div>
+                      <div className={styles.linkMissing}>{en ? "English version link not configured yet" : "Link da versão em português não configurado"}</div>
                     )}
                   </article>
                 );
@@ -117,13 +119,16 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
               <>
                 <h3 className={styles.subheading}>{en ? "Other tools" : "Outras ferramentas"}</h3>
                 <div className={styles.otherList}>
-                  {indisponiveis.map((app) => (
-                    <div className={styles.otherApp} key={app.id}>
-                      <span className={styles.otherIcon}>{app.name.slice(0, 2).toUpperCase()}</span>
-                      <span className={styles.otherName}><strong>{app.name}</strong><small>{[app.platform, app.category].filter(Boolean).join(" · ")}</small></span>
-                      <span className={styles.otherStatus}>{app.status === "development" ? (en ? "In development" : "Em desenvolvimento") : app.permissionStatus === "blocked" ? (en ? "Blocked" : "Bloqueado") : app.permissionStatus === "pending" ? (en ? "Pending" : "Pendente") : (en ? "Not authorized" : "Sem permissão")}</span>
-                    </div>
-                  ))}
+                  {indisponiveis.map((app) => {
+                    const nomeFerramenta = textoDaFerramenta(app.name, app.nameI18n, language);
+                    return (
+                      <div className={styles.otherApp} key={app.id}>
+                        <span className={styles.otherIcon}>{nomeFerramenta.slice(0, 2).toUpperCase()}</span>
+                        <span className={styles.otherName}><strong>{nomeFerramenta}</strong><small>{[app.platform, app.category].filter(Boolean).join(" · ")}</small></span>
+                        <span className={styles.otherStatus}>{app.status === "development" ? (en ? "In development" : "Em desenvolvimento") : app.permissionStatus === "blocked" ? (en ? "Blocked" : "Bloqueado") : app.permissionStatus === "pending" ? (en ? "Pending" : "Pendente") : (en ? "Not authorized" : "Sem permissão")}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </>
             )}
