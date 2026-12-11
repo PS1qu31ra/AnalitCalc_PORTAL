@@ -1,4 +1,5 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
@@ -10,6 +11,10 @@ service cloud.firestore {
     }
 
     function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isVerifiedOwner(uid) {
       return isVerifiedUser() && request.auth.uid == uid;
     }
 
@@ -41,26 +46,26 @@ service cloud.firestore {
     }
 
     match /userProfiles/{uid} {
-      allow get: if isOwner(uid);
+      // O cadastro cria o próprio perfil antes da confirmação do e-mail.
+      allow create: if isOwner(uid) && validProfile();
+
+      // Dados privados só podem ser consultados/atualizados após verificação.
+      allow get: if isVerifiedOwner(uid);
       allow list: if false;
-      allow create, update: if isOwner(uid) && validProfile();
+      allow update: if isVerifiedOwner(uid) && validProfile();
       allow delete: if false;
     }
 
     match /apps/{slug} {
-      // Catálogo disponível somente para contas autenticadas e verificadas.
       allow get, list: if isVerifiedUser();
-      // Alterações no catálogo devem ocorrer por processo administrativo confiável.
       allow create, update, delete: if false;
     }
 
     match /userPermissions/{uid}/apps/{slug} {
-      // O usuário consulta somente as próprias permissões; não pode concedê-las.
-      allow get, list: if isOwner(uid);
+      allow get, list: if isVerifiedOwner(uid);
       allow create, update, delete: if false;
     }
 
-    // Negação explícita para qualquer coleção não declarada acima.
     match /{document=**} {
       allow read, write: if false;
     }
