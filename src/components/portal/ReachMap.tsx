@@ -3,7 +3,6 @@
 import {
   CSSProperties,
   useEffect,
-  useMemo,
   useState,
 } from "react";
 
@@ -38,6 +37,9 @@ type CountryData = {
 
 type ReachResponse = {
   ok: boolean;
+  totalVisitors?: number;
+  totalViews?: number;
+  liveAvailable?: boolean;
 
   countries?: {
     country: string;
@@ -66,6 +68,8 @@ export default function ReachMap({
   ] =
     useState(true);
 
+
+  const [totals, setTotals] = useState<{ visitors: number; views: number; live: boolean } | null>(null);
 
   useEffect(() => {
     let active =
@@ -111,6 +115,7 @@ export default function ReachMap({
 
 
           setData(countries);
+          setTotals({ visitors: result.totalVisitors ?? 0, views: result.totalViews ?? 0, live: result.liveAvailable === true });
         }
       } catch {
         if (active) {
@@ -125,28 +130,17 @@ export default function ReachMap({
 
 
     load();
+    const interval = window.setInterval(load, 300000);
 
 
     return () => {
       active = false;
+      window.clearInterval(interval);
     };
   }, []);
 
 
-  const totalVisitors =
-  useMemo(
-      () =>
-        data.reduce(
-          (
-            total,
-            item
-          ) =>
-            total +
-            item.value,
-          0
-        ),
-      [data]
-    );
+
 
 
   function styleFunction({
@@ -205,7 +199,7 @@ export default function ReachMap({
             }
           >
             <strong>
-              {data.length}
+              {totals ? data.length : "—"}
             </strong>
 
             <span>
@@ -220,12 +214,16 @@ export default function ReachMap({
             }
           >
             <strong>
-            {totalVisitors}
+            {totals?.visitors ?? "—"}
             </strong>
 
             <span>
-              {t.accesses}
+              {language === "pt-BR" ? "Visitantes (soma das fontes)" : "Visitors (sum of sources)"}
             </span>
+          </div>
+          <div className={styles.mapStat}>
+            <strong>{totals?.views ?? "—"}</strong>
+            <span>{language === "pt-BR" ? "Visualizações" : "Views"}</span>
           </div>
         </div>
 
@@ -262,6 +260,8 @@ export default function ReachMap({
       </div>
 
 
+      <p className={styles.mapStatus}>{language === "pt-BR" ? "Histórico da Titulometria (12/11–11/12/2026) + Portal (desde 11/12/2026). Visitantes não deduplicados entre fontes." : "Titrimetry history (Nov 12–Dec 11, 2026) + Portal (since Dec 11, 2026). Visitors not deduplicated across sources."}</p>
+      {totals && !totals.live && <p className={styles.mapStatus}>{language === "pt-BR" ? "Analytics temporariamente indisponível; exibindo histórico." : "Analytics temporarily unavailable; showing history."}</p>}
       <TransformWrapper
         initialScale={1}
         minScale={1}
@@ -375,12 +375,7 @@ export default function ReachMap({
                       : " visitors"
                   }
 
-                  tooltipTextFunction={(
-                    context
-                  ) => {
-                    // O mapa destaca os países alcançados, mas não exibe métricas individuais.
-                    return context.countryName;
-                  }}
+                  tooltipTextFunction={(context) => context.countryName}
                 />
               </div>
             </TransformComponent>
