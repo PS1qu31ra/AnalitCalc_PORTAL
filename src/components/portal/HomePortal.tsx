@@ -70,13 +70,18 @@ export default function HomePortal() {
             />
           </div>
 
-          {/* Original ZIP did not include the certificate PDF. Do not link to a non-existent file. */}
-          <div className={styles.registrationCard}>
+          <a
+            className={styles.registrationCard}
+            href="/docs/certificado-analitcalc.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={isPt ? "Abrir certificado de registro em nova aba" : "Open registration certificate in a new tab"}
+          >
             <span className={styles.registrationLabel}>
               {isPt ? "Programa de computador registrado" : "Registered computer program"}
             </span>
             <strong className={styles.registrationNumber}>{t.registrationNumber}</strong>
-          </div>
+          </a>
         </div>
       </section>
 
