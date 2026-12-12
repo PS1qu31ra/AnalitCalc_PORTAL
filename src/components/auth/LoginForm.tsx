@@ -146,7 +146,8 @@ export default function LoginForm() {
         // O login foi efetuado; os dados pendentes permanecem no navegador para outra tentativa.
         console.error("Falha ao sincronizar perfil complementar:", syncError);
       }
-      navigate("/painel", { replace: true });
+      const next = new URLSearchParams(window.location.search).get("next");
+      navigate(next && (next === "/sso" || next.startsWith("/sso?")) ? next : "/painel", { replace: true });
     } catch {
       setMensagem(dictionary.common.login === "Entrar"
         ? "Não foi possível conectar ao sistema de autenticação."
