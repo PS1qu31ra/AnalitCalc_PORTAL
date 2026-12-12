@@ -23,25 +23,31 @@ export default function ToolAccessPage() {
       try {
         const token = await user.getIdToken();
         const refreshToken = user.refreshToken;
+        const next = new URLSearchParams(search).get("next") || "/";
+        const response = await fetch("/api/sso/issue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          cache: "no-store",
+          body: JSON.stringify({ token, refreshToken, next }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || typeof data.ticket !== "string") {
+          throw new Error(typeof data.error === "string" ? data.error : "Não foi possível emitir a autorização.");
+        }
         if (!active) return;
         const form = document.createElement("form");
         form.method = "POST";
         form.action = tool + "/api/analitbot-conhecimento/sso";
-        for (const [name, value] of Object.entries({
-          token,
-          refreshToken,
-          next: new URLSearchParams(search).get("next") || "/",
-        })) {
-          const field = document.createElement("input");
-          field.type = "hidden";
-          field.name = name;
-          field.value = value;
-          form.appendChild(field);
-        }
+        const field = document.createElement("input");
+        field.type = "hidden";
+        field.name = "ticket";
+        field.value = data.ticket;
+        form.appendChild(field);
         document.body.appendChild(form);
         form.submit();
-      } catch {
-        if (active) setError("Não foi possível autorizar o acesso. Volte ao painel e tente novamente.");
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Não foi possível autorizar o acesso. Volte ao painel e tente novamente.");
       }
     });
     return () => { active = false; unsub(); };
