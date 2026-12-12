@@ -378,23 +378,8 @@ export default function ReachMap({
                   tooltipTextFunction={(
                     context
                   ) => {
-                    if (
-                      context.countryValue ===
-                      undefined
-                    ) {
-                      return context.countryName;
-                    }
-
-                    return `${
-                      context.countryName
-                    }: ${
-                      context.countryValue
-                    } ${
-                      language ===
-"pt-BR"
-  ? "visitantes"
-  : "visitors"
-                    }`;
+                    // O mapa destaca os países alcançados, mas não exibe métricas individuais.
+                    return context.countryName;
                   }}
                 />
               </div>

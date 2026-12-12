@@ -44,7 +44,7 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
   return (
     <main className={styles.page}>
       <aside className={styles.sidebar}>
-        <Link to="/" className={styles.brand} aria-label="Página inicial AnalitCalc">
+        <Link to="/painel" className={styles.brand} aria-label={en ? "AnalitCalc workspace" : "Ambiente AnalitCalc"}>
           <span className={styles.brandMark}>AC</span>
           <span><strong>AnalitCalc</strong><small>{en ? "Scientific tools" : "Ferramentas científicas"}</small></span>
         </Link>
