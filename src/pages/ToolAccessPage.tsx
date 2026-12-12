@@ -26,7 +26,7 @@ export default function ToolAccessPage() {
         if (!active) return;
         const form = document.createElement("form");
         form.method = "POST";
-        form.action = tool + "/api/sso";
+        form.action = tool + "/api/analitbot-conhecimento/sso";
         for (const [name, value] of Object.entries({
           token,
           refreshToken,
