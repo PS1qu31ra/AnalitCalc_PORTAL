@@ -218,7 +218,7 @@ export default function ReachMap({
             </strong>
 
             <span>
-              {language === "pt-BR" ? "Visitantes (soma das fontes)" : "Visitors (sum of sources)"}
+              {language === "pt-BR" ? "Visitantes" : "Visitors"}
             </span>
           </div>
           <div className={styles.mapStat}>
@@ -260,7 +260,6 @@ export default function ReachMap({
       </div>
 
 
-      <p className={styles.mapStatus}>{language === "pt-BR" ? "Histórico da Titulometria (12/11–11/12/2026) + Portal (desde 11/12/2026). Visitantes não deduplicados entre fontes." : "Titrimetry history (Nov 12–Dec 11, 2026) + Portal (since Dec 11, 2026). Visitors not deduplicated across sources."}</p>
       {totals && !totals.live && <p className={styles.mapStatus}>{language === "pt-BR" ? "Analytics temporariamente indisponível; exibindo histórico." : "Analytics temporarily unavailable; showing history."}</p>}
       <TransformWrapper
         initialScale={1}
