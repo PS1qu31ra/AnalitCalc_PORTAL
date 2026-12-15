@@ -17,6 +17,14 @@
     {
       "source": "/sso",
       "destination": "/index.html"
+    },
+    {
+      "source": "/edu",
+      "destination": "https://analitcalc-edu.vercel.app/edu"
+    },
+    {
+      "source": "/edu/:path*",
+      "destination": "https://analitcalc-edu.vercel.app/edu/:path*"
     }
   ]
 }
