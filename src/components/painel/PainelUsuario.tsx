@@ -16,6 +16,28 @@ type Props = {
   erroDados?: string;
 };
 
+function nomeDoModulo(app: PlataformaDoUsuario, language: "pt-BR" | "en") {
+  switch (app.id) {
+    case "analitcalc-edu": return "AnalitCalc EDU";
+    case "analitcalc-pratica": return "AnalitCalc EXP";
+    case "titulometria-classica": return "AnalitCalc";
+    default: return textoDaFerramenta(app.name, app.nameI18n, language);
+  }
+}
+
+function MarcaModulo({ id, nome }: { id: string; nome: string }) {
+  if (id === "analitcalc-edu") return <img src="/brand/analitcalc-edu.webp" alt={nome} />;
+  if (id === "titulometria-classica" || id === "analitcalc-pratica") {
+    return (
+      <>
+        <img src="/brand/analitcalc.webp" alt={nome} />
+        {id === "analitcalc-pratica" && <img className={styles.exp} src="/brand/exp.svg" alt="" />}
+      </>
+    );
+  }
+  return <>{nome}</>;
+}
+
 export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataformas, erroDados }: Props) {
   const { language } = useLanguage();
   const en = language === "en";
@@ -94,20 +116,30 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
             <div className={styles.cards}>
               {autorizadas.map((app) => {
                 const href = urlDaFerramenta(app, language);
-                const nomeFerramenta = textoDaFerramenta(app.name, app.nameI18n, language);
-                const descricaoFerramenta = textoDaFerramenta(
+                const nomeFerramenta = nomeDoModulo(app, language);
+                const descricaoFerramenta = app.id === "analitcalc-edu"
+                  ? (en
+                    ? "Watch lessons and tutorials, ask questions in the comments and practice with instant feedback."
+                    : "Assista a aulas e tutoriais, tire dúvidas nos comentários e pratique com exercícios corrigidos na hora.")
+                  : textoDaFerramenta(
                   app.description ?? (en ? "Independent scientific tool in AnalitCalc." : "Ferramenta científica independente do AnalitCalc."),
                   app.descriptionI18n,
                   language,
                 );
                 return (
                   <article key={app.id} className={styles.platformCard}>
-                    <div className={styles.platformTop}><span className={styles.platformIcon}>{nomeFerramenta.slice(0, 2).toUpperCase()}</span><span className={styles.enabled}>● {en ? "Enabled" : "Liberado"}</span></div>
-                    <span className={styles.category}>{[app.platform, app.category].filter(Boolean).join(" · ")}</span>
-                    <h3>{nomeFerramenta}</h3>
+                    <div className={styles.platformTop}>
+                      <span className={styles.category}>{app.category || app.platform}</span>
+                      <span className={styles.enabled}>● {en ? "Enabled" : "Liberado"}</span>
+                    </div>
+                    <h3><MarcaModulo id={app.id} nome={nomeFerramenta} /></h3>
                     <p>{descricaoFerramenta}</p>
                     {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className={styles.accessButton}>{en ? "Open tool" : "Abrir ferramenta"} <span>↗</span></a>
+                      <a aria-label={en ? `Open ${nomeFerramenta}` : `Abrir ${nomeFerramenta}`} href={href} target="_blank" rel="noopener noreferrer" className={styles.accessButton}>{en ? "Open tool" : "Abrir ferramenta"}
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                          <path d="M3 13 13 3M4 3h9v9" />
+                        </svg>
+                      </a>
                     ) : (
                       <div className={styles.linkMissing}>{en ? "English version link not configured yet" : "Link da versão em português não configurado"}</div>
                     )}
@@ -120,10 +152,9 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
                 <h3 className={styles.subheading}>{en ? "Other tools" : "Outras ferramentas"}</h3>
                 <div className={styles.otherList}>
                   {indisponiveis.map((app) => {
-                    const nomeFerramenta = textoDaFerramenta(app.name, app.nameI18n, language);
+                    const nomeFerramenta = nomeDoModulo(app, language);
                     return (
                       <div className={styles.otherApp} key={app.id}>
-                        <span className={styles.otherIcon}>{nomeFerramenta.slice(0, 2).toUpperCase()}</span>
                         <span className={styles.otherName}><strong>{nomeFerramenta}</strong><small>{[app.platform, app.category].filter(Boolean).join(" · ")}</small></span>
                         <span className={styles.otherStatus}>{app.status === "development" ? (en ? "In development" : "Em desenvolvimento") : app.permissionStatus === "blocked" ? (en ? "Blocked" : "Bloqueado") : app.permissionStatus === "pending" ? (en ? "Pending" : "Pendente") : (en ? "Not authorized" : "Sem permissão")}</span>
                       </div>
