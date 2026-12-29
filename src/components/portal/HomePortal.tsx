@@ -1,3 +1,4 @@
+import Banners from "./Banners";
 import { Link } from "react-router-dom";
 import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import ReachMap from "@/components/portal/ReachMap";
@@ -84,6 +85,8 @@ export default function HomePortal() {
           </a>
         </div>
       </section>
+
+      <div className={styles.sectionContainer}><Banners /></div>
 
       <section id="alcance" className={styles.mapSection}>
         <div className={styles.sectionContainer}>

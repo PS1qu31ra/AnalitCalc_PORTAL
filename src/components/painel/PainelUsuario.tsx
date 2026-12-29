@@ -1,3 +1,4 @@
+import Banners from "@/components/portal/Banners";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
@@ -67,8 +68,7 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
     <main className={styles.page}>
       <aside className={styles.sidebar}>
         <Link to="/painel" className={styles.brand} aria-label={en ? "AnalitCalc workspace" : "Ambiente AnalitCalc"}>
-          <span className={styles.brandMark}>AC</span>
-          <span><strong>AnalitCalc</strong><small>{en ? "Scientific tools" : "Ferramentas científicas"}</small></span>
+          <img src="/brand/analitcalc.webp" alt="AnalitCalc" />
         </Link>
         <div className={styles.navTitle}>{en ? "WORKSPACE" : "AMBIENTE"}</div>
         <nav className={styles.nav} aria-label={en ? "Main navigation" : "Navegação principal"}>
@@ -90,13 +90,14 @@ export function PainelUsuario({ nome, email, instituicao, tipoPerfil, plataforma
           <div className={styles.topActions}><LanguageSwitcher /><button type="button" className={styles.topLogout} onClick={sair} disabled={saindo}>{en ? "Sign out" : "Sair"}</button><span className={styles.avatarSmall}>{iniciais || "A"}</span></div>
         </header>
         <div className={styles.content}>
+          <Banners />
           <section className={styles.hero}>
             <div>
               <div className={styles.kicker}>{en ? "YOUR SCIENTIFIC SPACE" : "SEU ESPAÇO CIENTÍFICO"}</div>
               <h1>{en ? `Welcome, ${primeiroNome}.` : `Olá, ${primeiroNome}.`}</h1>
               <p>{en ? "Independent scientific tools, permissions and your profile in one place." : "Ferramentas científicas independentes, acessos e seu perfil em um só lugar."}</p>
             </div>
-            <div className={styles.heroLogo}>A<span>ANALITCALC</span></div>
+            <img className={styles.heroLogo} src="/brand/analitcalc.webp" alt="" />
           </section>
 
           {erroDados && <div className={styles.alert} role="alert">{erroDados}</div>}
