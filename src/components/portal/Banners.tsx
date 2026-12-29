@@ -31,7 +31,7 @@ const banners: Banner[] = [
 export default function Banners() {
   const en = useLanguage().language === "en";
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
