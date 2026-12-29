@@ -26,7 +26,23 @@ export default function HomePortal() {
             />
           </Link>
           <div className={styles.headerActions}>
-            <LanguageSwitcher />
+            <div className={styles.socialLanguage}>
+              <a
+                className={styles.instagram}
+                href="https://www.instagram.com/analitcalc?cnvx=MWNzZGJ5bWxnb29yaA=="
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={isPt ? "AnalitCalc no Instagram (abre em nova aba)" : "AnalitCalc on Instagram (opens in a new tab)"}
+                title="@analitcalc"
+              >
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="6" />
+                  <circle cx="12" cy="12" r="4.7" />
+                  <circle cx="18" cy="6" r="1.3" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <LanguageSwitcher />
+            </div>
             <Link to="/login" className={styles.loginButton}>{dictionary.common.login}</Link>
             <Link to="/cadastro" className={styles.signupButton}>{dictionary.common.createAccount}</Link>
           </div>
